@@ -1,4 +1,5 @@
 "use client";
+import { matchesGender, matchesWhenToWear } from "@/lib/types";
 import { Suspense } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -53,8 +54,8 @@ function CatalogContent() {
     const inStock = sp.get("inStock");
     const sort = sp.get("sort");
     if (brand) list = list.filter((p) => p.brand === brand);
-    if (gender) list = list.filter((p) => p.gender === gender);
-    if (whenToWear) list = list.filter((p) => p.whenToWear.includes(whenToWear as Product["whenToWear"][number]));
+    if (gender) list = list.filter((p) => matchesGender(p.gender, gender));
+    if (whenToWear) list = list.filter((p) => matchesWhenToWear(p.whenToWear, whenToWear));
     if (inStock !== null && inStock !== "") list = list.filter((p) => p.inStock === (inStock === "true"));
     if (sort === "price_asc") list = [...list].sort((a, b) => a.price - b.price);
     if (sort === "price_desc") list = [...list].sort((a, b) => b.price - a.price);

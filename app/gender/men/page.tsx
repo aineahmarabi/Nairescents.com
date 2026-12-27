@@ -1,4 +1,5 @@
 "use client";
+import { matchesGender, matchesWhenToWear } from "@/lib/types";
 import { Suspense } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -42,17 +43,17 @@ function toProductCard(p: any): Product {
 
 function ForMenContent() {
   const sp = useSearchParams();
-  const all = useQuery(api.products.list, { status: "Active", tag: "Men" });
+  const all = useQuery(api.products.list, { status: "Active" });
 
   const products = useMemo(() => {
     if (!all) return null;
-    let list = all.map(toProductCard);
+    let list = all.map(toProductCard).filter((p) => matchesGender(p.gender, "Men"));
     const brand = sp.get("brand");
     const whenToWear = sp.get("whenToWear");
     const inStock = sp.get("inStock");
     const sort = sp.get("sort");
     if (brand) list = list.filter((p) => p.brand === brand);
-    if (whenToWear) list = list.filter((p) => p.whenToWear.includes(whenToWear as Product["whenToWear"][number]));
+    if (whenToWear) list = list.filter((p) => matchesWhenToWear(p.whenToWear, whenToWear));
     if (inStock !== null && inStock !== "") list = list.filter((p) => p.inStock === (inStock === "true"));
     if (sort === "price_asc") list = [...list].sort((a, b) => a.price - b.price);
     if (sort === "price_desc") list = [...list].sort((a, b) => b.price - a.price);

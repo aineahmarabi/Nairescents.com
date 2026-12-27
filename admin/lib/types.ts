@@ -1,6 +1,6 @@
-export const BRANDS = ['Lattafa', 'Fragrance World', 'French Avenue', 'Maison Alhambra', 'Ard Al Zaafaran'] as const;
+export const BRANDS = ['Lattafa', 'Fragrance World', 'French Avenue', 'Maison Alhambra', 'Ard Al Zaafaran', 'Afnan', 'Riiffs', 'Rayhaan', 'Rasasi', 'Paris Corner', 'Armaf', 'Khadlaj', 'Asdaaf'] as const;
 export const GENDERS = ['Men', 'Women', 'Unisex'] as const;
-export const WHEN_TO_WEAR = ['Cold', 'Hot', 'Humid', 'Day', 'Night'] as const;
+export const WHEN_TO_WEAR = ['Daytime', 'Evening', 'Night Out', 'Office', 'Casual', 'Date Night', 'Wedding', 'Summer', 'Winter', 'All Seasons'] as const;
 
 export type Brand = typeof BRANDS[number];
 export type Gender = typeof GENDERS[number];

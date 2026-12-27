@@ -1,4 +1,5 @@
 "use client";
+import { matchesGender } from "@/lib/types";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
@@ -48,8 +49,8 @@ function mapProduct(p: {
 }
 
 export default function WomenSection() {
-  const products = useQuery(api.products.list, { tag: "Women", status: "Active" });
-  const mapped = (products ?? []).slice(0, 10).map(mapProduct);
+  const products = useQuery(api.products.list, { status: "Active" });
+  const mapped = (products ?? []).filter((p) => matchesGender(p.gender, "Women")).slice(0, 10).map(mapProduct);
 
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/5">

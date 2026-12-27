@@ -6,6 +6,7 @@ import { Search, ShoppingBag, Menu, X, ChevronDown } from "lucide-react";
 import { useCart } from "./CartContext";
 import { motion, AnimatePresence } from "framer-motion";
 import SearchOverlay from "./SearchOverlay";
+import { BRANDS } from "@/lib/types";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -13,13 +14,7 @@ const NAV_LINKS = [
   {
     label: "Shop by Brands",
     href: "#",
-    dropdown: [
-      { label: "Lattafa", href: "/brands?brand=Lattafa" },
-      { label: "Fragrance World", href: "/brands?brand=Fragrance+World" },
-      { label: "French Avenue", href: "/brands?brand=French+Avenue" },
-      { label: "Maison Alhambra", href: "/brands?brand=Maison+Alhambra" },
-      { label: "Ard Al Zaafaran", href: "/brands?brand=Ard+Al+Zaafaran" },
-    ],
+    dropdown: BRANDS.map((b) => ({ label: b as string, href: `/brands?brand=${encodeURIComponent(b)}` })),
   },
   { label: "For Men", href: "/gender/men" },
   { label: "For Women", href: "/gender/women" },
@@ -66,7 +61,7 @@ export default function Navbar() {
                     <div
                       onMouseEnter={() => setBrandsOpen(true)}
                       onMouseLeave={() => setBrandsOpen(false)}
-                      className="absolute left-0 top-full mt-0 w-52 bg-[#0B3D33] border border-white/15 rounded-b-xl shadow-xl py-2 z-50"
+                      className="absolute left-0 top-full mt-0 w-52 max-h-[70vh] overflow-y-auto bg-[#0B3D33] border border-white/15 rounded-b-xl shadow-xl py-2 z-50"
                     >
                       {link.dropdown.map((item) => (
                         <Link
@@ -148,7 +143,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden bg-[#0B3D33] border-t border-white/10 px-4 pb-6 pt-2 overflow-hidden"
+            className="md:hidden bg-[#0B3D33] border-t border-white/10 px-4 pb-6 pt-2 max-h-[75vh] overflow-y-auto"
           >
             {NAV_LINKS.map((link) =>
               link.dropdown ? (

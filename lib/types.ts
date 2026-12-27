@@ -1,10 +1,20 @@
-export const BRANDS = ['Lattafa', 'Fragrance World', 'French Avenue', 'Maison Alhambra', 'Ard Al Zaafaran'] as const;
+export const BRANDS = ['Lattafa', 'Fragrance World', 'French Avenue', 'Maison Alhambra', 'Ard Al Zaafaran', 'Afnan', 'Riiffs', 'Rayhaan', 'Rasasi', 'Paris Corner', 'Armaf', 'Khadlaj', 'Asdaaf'] as const;
 export const GENDERS = ['Men', 'Women', 'Unisex'] as const;
-export const WHEN_TO_WEAR = ['Cold', 'Hot', 'Humid', 'Day', 'Night'] as const;
+export const WHEN_TO_WEAR = ['Daytime', 'Evening', 'Night Out', 'Office', 'Casual', 'Date Night', 'Wedding', 'Summer', 'Winter', 'All Seasons'] as const;
 
 export type Brand = typeof BRANDS[number];
 export type Gender = typeof GENDERS[number];
 export type WhenToWear = typeof WHEN_TO_WEAR[number];
+
+// Men and Women listings include Unisex products; choosing Unisex shows only Unisex
+export function matchesGender(gender: string | undefined, selected: string) {
+  return gender === selected || (gender === 'Unisex' && (selected === 'Men' || selected === 'Women'));
+}
+
+// Products tagged "All Seasons" also match the Summer and Winter filters
+export function matchesWhenToWear(tags: readonly string[], selected: string) {
+  return tags.includes(selected) || ((selected === 'Summer' || selected === 'Winter') && tags.includes('All Seasons'));
+}
 
 export interface Variant {
   id: string;

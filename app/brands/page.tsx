@@ -1,4 +1,5 @@
 "use client";
+import { matchesWhenToWear } from "@/lib/types";
 import { Suspense, useMemo } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -17,6 +18,7 @@ import Link from "next/link";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
+// Brands without an entry here have no logo file yet and show as a text wordmark
 const BRAND_LOGO_SLUG: Record<string, string> = {
   "Lattafa": "lattafa",
   "Fragrance World": "fragrance-world",
@@ -66,7 +68,7 @@ function BrandsContent() {
     const whenToWear = sp.get("whenToWear");
     const inStock = sp.get("inStock");
     const sort = sp.get("sort");
-    if (whenToWear) list = list.filter((p) => p.whenToWear.includes(whenToWear as Product["whenToWear"][number]));
+    if (whenToWear) list = list.filter((p) => matchesWhenToWear(p.whenToWear, whenToWear));
     if (inStock !== null && inStock !== "") list = list.filter((p) => p.inStock === (inStock === "true"));
     if (sort === "price_asc") list = [...list].sort((a, b) => a.price - b.price);
     if (sort === "price_desc") list = [...list].sort((a, b) => b.price - a.price);
@@ -79,7 +81,7 @@ function BrandsContent() {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mb-8">
         <h1 className="text-white text-3xl sm:text-4xl font-bold tracking-tight">Shop by Brands</h1>
 
-        {/* Brand logos — all 5 for "All Brands", one featured for a selected brand */}
+        {/* Brand logos — every available logo for "All Brands", one featured for a selected brand */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeBrand ?? "all"}
@@ -89,7 +91,9 @@ function BrandsContent() {
             transition={{ duration: 0.4, ease }}
             className="flex flex-wrap items-center gap-x-7 gap-y-3"
           >
-            {activeBrand ? (
+            {activeBrand && !BRAND_LOGO_SLUG[activeBrand] ? (
+              <span className="text-[#C9A96E] text-2xl sm:text-3xl font-semibold tracking-tight">{activeBrand}</span>
+            ) : activeBrand ? (
               <Image
                 src={`/brand-logos/${BRAND_LOGO_SLUG[activeBrand]}-gold-transparent.png`}
                 alt={activeBrand}
@@ -98,7 +102,7 @@ function BrandsContent() {
                 className="h-16 sm:h-20 w-auto object-contain"
               />
             ) : (
-              BRANDS.map((b) => (
+              BRANDS.filter((b) => BRAND_LOGO_SLUG[b]).map((b) => (
                 <Image
                   key={b}
                   src={`/brand-logos/${BRAND_LOGO_SLUG[b]}-gold-transparent.png`}

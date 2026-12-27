@@ -1,4 +1,5 @@
 "use client";
+import { matchesGender } from "@/lib/types";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState, useEffect, useMemo } from "react";
@@ -45,13 +46,18 @@ const PANELS: DoorPanel[] = [
   { id: "new",    label: "JUST IN",  name: "New In",       sub: "Fresh arrivals.",          href: "/products",      fallbackBg: "linear-gradient(160deg,#08101a,#0a1a2e)" },
 ];
 
+// CSS backgrounds skip next/image, so send uploaded photos through its optimizer (resized WebP, cached)
+function optimized(src: string, width: number) {
+  return src.includes(".convex.cloud/") ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src;
+}
+
 // Collect all product images for a given filter
 function usePanelImages(gender?: string, tag?: string): string[] {
   const all = useQuery(api.products.list, {});
   return useMemo(() => {
     if (!all) return [];
     let filtered = all.filter((p) => p.status === "Active" && p.images.length > 0);
-    if (gender) filtered = filtered.filter((p) => p.gender === gender);
+    if (gender) filtered = filtered.filter((p) => matchesGender(p.gender, gender));
     if (tag)    filtered = filtered.filter((p) => p.tags.includes(tag));
     const seen = new Set<string>();
     const imgs: string[] = [];
@@ -92,7 +98,7 @@ function PanelBackground({ images, idx, bg }: { images: string[]; idx: number; b
           exit={{ opacity: 0 }}
           transition={{ duration: 1, ease: "easeInOut" }}
           className="absolute inset-0 bg-center bg-contain bg-no-repeat"
-          style={{ backgroundImage: `url(${current})` }}
+          style={{ backgroundImage: `url(${optimized(current, 828)})` }}
         />
       </AnimatePresence>
     </>
@@ -188,8 +194,8 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
       ? featuredSlot.rotationImages
       : DEFAULT_HERO_IMAGES;
   const featuredIdx = useCycleIndex(featuredImages.length, 5000);
-  const rawMen    = usePanelImages(undefined, "Men");
-  const rawWomen  = usePanelImages(undefined, "Women");
+  const rawMen    = usePanelImages("Men");
+  const rawWomen  = usePanelImages("Women");
   const rawBest   = usePanelImages(undefined, "Best Seller");
   const rawNew    = usePanelImages(undefined, "New In");
 
@@ -225,7 +231,7 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
                 scale: { duration: 6, ease: "easeOut" },
               }}
               className="absolute inset-0 bg-center bg-cover bg-no-repeat"
-              style={{ backgroundImage: `url(${featuredImages[featuredIdx]})` }}
+              style={{ backgroundImage: `url(${optimized(featuredImages[featuredIdx], 1200)})` }}
             />
           </AnimatePresence>
           <div className="absolute inset-0 bg-[#0B3D33]/55" />
@@ -315,7 +321,7 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
                 scale: { duration: 6, ease: "easeOut" },
               }}
               className="absolute inset-0 bg-center bg-cover bg-no-repeat"
-              style={{ backgroundImage: `url(${featuredImages[featuredIdx]})` }}
+              style={{ backgroundImage: `url(${optimized(featuredImages[featuredIdx], 1200)})` }}
             />
           </AnimatePresence>
           <div className="absolute inset-0 bg-[#0B3D33]/55" />

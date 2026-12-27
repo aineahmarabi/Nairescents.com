@@ -1,4 +1,5 @@
 "use client";
+import { BRANDS, WHEN_TO_WEAR } from "@/lib/types";
 import { useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useConvex } from "convex/react";
@@ -53,11 +54,6 @@ interface FormState {
 interface Props {
   initial?: Partial<FormState> & { _id?: Id<"products"> };
 }
-
-const WHEN_TO_WEAR_OPTIONS = [
-  "Daytime", "Evening", "Night Out", "Office", "Casual",
-  "Date Night", "Wedding", "Summer", "Winter", "All Seasons",
-];
 
 const CARD = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 const LABEL = "block text-xs font-semibold text-gray-500 mb-1.5";
@@ -618,7 +614,7 @@ export default function ProductForm({ initial }: Props) {
                   <label className={LABEL}>Brand</label>
                   <select value={form.brand} onChange={(e) => set("brand", e.target.value)} className={INPUT}>
                     <option value="">Select brand</option>
-                    {["Lattafa", "French Avenue", "Fragrance World", "Ard Al Zaafaran", "Maison Alhambra"].map((b) => (
+                    {BRANDS.map((b) => (
                       <option key={b}>{b}</option>
                     ))}
                   </select>
@@ -636,13 +632,13 @@ export default function ProductForm({ initial }: Props) {
                   <label className={LABEL}>Size</label>
                   <select value={form.size} onChange={(e) => set("size", e.target.value)} className={INPUT}>
                     <option value="">Select size</option>
-                    {["30ml", "50ml", "60ml", "80ml", "100ml", "125ml", "200ml"].map((s) => <option key={s}>{s}</option>)}
+                    {["30ml", "50ml", "55ml", "60ml", "75ml", "80ml", "100ml", "105ml", "125ml", "200ml"].map((s) => <option key={s}>{s}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className={LABEL}>When to Wear</label>
                   <div className="flex flex-wrap gap-1.5 mt-1">
-                    {WHEN_TO_WEAR_OPTIONS.map((w) => (
+                    {WHEN_TO_WEAR.map((w) => (
                       <button key={w} type="button" onClick={() => toggleWhenToWear(w)}
                         className={`text-xs px-2.5 py-1 rounded-xl border transition-colors ${form.whenToWear.includes(w) ? "bg-[#0B3D33] text-white border-[#0B3D33]" : "border-gray-200 text-gray-500 hover:border-gray-300"}`}>
                         {w}

@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { matchesGender } from "@/lib/types";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/convex/_generated/api";
 import AnnouncementBar from "@/components/layout/AnnouncementBar";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Scents by Naire — Scent. Identity.
 
 function extractImages(products: any[], gender?: string, tag?: string): string[] {
   let filtered = products.filter((p) => p.status === "Active" && p.images.length > 0);
-  if (gender) filtered = filtered.filter((p) => p.gender === gender);
+  if (gender) filtered = filtered.filter((p) => matchesGender(p.gender, gender));
   if (tag) filtered = filtered.filter((p) => p.tags.includes(tag));
   const seen = new Set<string>();
   const imgs: string[] = [];
@@ -30,8 +31,8 @@ export default async function HomePage() {
   const allProducts = await convex.query(api.products.list, {}).catch(() => [] as any[]);
 
   const initialPanelImages: string[][] = [
-    extractImages(allProducts, undefined, "Men"),
-    extractImages(allProducts, undefined, "Women"),
+    extractImages(allProducts, "Men"),
+    extractImages(allProducts, "Women"),
     extractImages(allProducts, undefined, "Best Seller"),
     extractImages(allProducts, undefined, "New In"),
   ];
