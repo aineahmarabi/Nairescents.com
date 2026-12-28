@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
@@ -45,6 +45,32 @@ function toProductCard(p: any): Product {
     createdAt: "",
     updatedAt: "",
   };
+}
+
+function ProductBreadcrumb({ title, brand }: { title: string; brand?: string }) {
+  const searchParams = useSearchParams();
+  const from = searchParams.get("from");
+
+  let backHref = "/products";
+  let backLabel = "All Products";
+  if (from === "women") {
+    backHref = "/gender/women";
+    backLabel = "For Her";
+  } else if (from === "men") {
+    backHref = "/gender/men";
+    backLabel = "For Him";
+  } else if (from?.startsWith("brand:") && from.length > 6) {
+    backHref = `/brands/${from.slice(6)}`;
+    backLabel = brand || "Brand";
+  }
+
+  return (
+    <nav className="mb-8 flex items-center gap-2 text-xs text-white/40">
+      <Link href={backHref} className="hover:text-white/70 transition-colors">{backLabel}</Link>
+      <span>/</span>
+      <span className="text-white/60 line-clamp-1">{title}</span>
+    </nav>
+  );
 }
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -157,11 +183,15 @@ export default function ProductDetailPage({ params }: Props) {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-24">
 
         {/* Breadcrumb */}
-        <nav className="mb-8 flex items-center gap-2 text-xs text-white/40">
-          <Link href="/products" className="hover:text-white/70 transition-colors">All Products</Link>
-          <span>/</span>
-          <span className="text-white/60 line-clamp-1">{product!.title}</span>
-        </nav>
+        <Suspense fallback={
+          <nav className="mb-8 flex items-center gap-2 text-xs text-white/40">
+            <Link href="/products" className="hover:text-white/70 transition-colors">All Products</Link>
+            <span>/</span>
+            <span className="text-white/60 line-clamp-1">{product!.title}</span>
+          </nav>
+        }>
+          <ProductBreadcrumb title={product!.title} brand={product!.brand} />
+        </Suspense>
 
         {/* Two-column layout */}
         <div className="grid lg:grid-cols-2 gap-10 xl:gap-20 items-start">

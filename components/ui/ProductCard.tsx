@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCart } from "@/components/layout/CartContext";
 import type { Product } from "@/lib/types";
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function ProductCard({ product }: Props) {
+  const pathname = usePathname();
   const { addItem, triggerFly } = useCart();
   const [imgFailed, setImgFailed] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -30,13 +32,18 @@ export default function ProductCard({ product }: Props) {
     }
   }
 
-  const href = product.handle ? `/products/${product.handle}` : null;
+  const fromParam =
+    pathname === "/gender/women" ? "?from=women" :
+    pathname === "/gender/men" ? "?from=men" :
+    pathname.startsWith("/brands/") ? `?from=brand:${pathname.slice("/brands/".length)}` :
+    "";
+  const href = product.handle ? `/products/${product.handle}${fromParam}` : null;
 
   return (
-    <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }} className="group flex flex-col">
+    <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }} className="group flex flex-col h-full">
       {/* Image + info — link to detail page */}
       {href ? (
-        <Link href={href} className="flex flex-col">
+        <Link href={href} className="flex-1 flex flex-col">
           <div ref={imgRef} className="relative aspect-[3/4] rounded-xl overflow-hidden bg-white/5 border border-white/8 mb-3">
             {img && !imgFailed ? (
               <Image src={img} alt={product.title} fill className="object-contain" sizes="(max-width: 640px) 50vw, 25vw" onLoad={() => setImgLoaded(true)} onError={() => setImgFailed(true)} />
@@ -59,7 +66,7 @@ export default function ProductCard({ product }: Props) {
             <p className="text-white/40 text-[10px] tracking-widest uppercase">{product.brand}</p>
             <h3 className="text-white text-sm font-semibold leading-tight line-clamp-2">{product.title}</h3>
             {product.size && <p className="text-white/30 text-xs">{product.size}</p>}
-            <div className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-2 mt-auto pt-1">
               <span className="text-[#C9A96E] font-semibold text-sm">KES {product.price.toLocaleString()}</span>
               {product.compareAtPrice && product.compareAtPrice > product.price && (
                 <span className="text-white/30 text-xs line-through">KES {product.compareAtPrice.toLocaleString()}</span>
@@ -85,7 +92,7 @@ export default function ProductCard({ product }: Props) {
             <p className="text-white/40 text-[10px] tracking-widest uppercase">{product.brand}</p>
             <h3 className="text-white text-sm font-semibold leading-tight line-clamp-2">{product.title}</h3>
             {product.size && <p className="text-white/30 text-xs">{product.size}</p>}
-            <div className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-2 mt-auto pt-1">
               <span className="text-[#C9A96E] font-semibold text-sm">KES {product.price.toLocaleString()}</span>
               {product.compareAtPrice && product.compareAtPrice > product.price && (
                 <span className="text-white/30 text-xs line-through">KES {product.compareAtPrice.toLocaleString()}</span>
