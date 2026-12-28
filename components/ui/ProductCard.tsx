@@ -9,9 +9,10 @@ import type { Product } from "@/lib/types";
 
 interface Props {
   product: Product;
+  from?: string;
 }
 
-export default function ProductCard({ product }: Props) {
+export default function ProductCard({ product, from }: Props) {
   const pathname = usePathname();
   const { addItem, triggerFly } = useCart();
   const [imgFailed, setImgFailed] = useState(false);
@@ -41,11 +42,13 @@ export default function ProductCard({ product }: Props) {
     timerRef.current = setTimeout(() => setAdded(false), 1400);
   }
 
-  const fromParam =
-    pathname === "/gender/women" ? "?from=women" :
-    pathname === "/gender/men" ? "?from=men" :
-    pathname.startsWith("/brands/") ? `?from=brand:${pathname.slice("/brands/".length)}` :
-    "";
+  const inferredFrom =
+    from ??
+    (pathname === "/gender/women" ? "women" :
+    pathname === "/gender/men" ? "men" :
+    pathname.startsWith("/brands/") ? `brand:${pathname.slice("/brands/".length)}` :
+    "");
+  const fromParam = inferredFrom ? `?from=${encodeURIComponent(inferredFrom)}` : "";
   const href = product.handle ? `/products/${product.handle}${fromParam}` : null;
 
   return (

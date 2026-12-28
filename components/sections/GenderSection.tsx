@@ -116,7 +116,7 @@ export default function GenderSection({
           >
             {mapped.map((p) => (
               <motion.div key={p.id} variants={item}>
-                <ProductCard product={p as never} />
+                <ProductCard product={p as never} from={gender === "Women" ? "women" : "men"} />
               </motion.div>
             ))}
           </motion.div>

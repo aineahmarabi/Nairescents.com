@@ -98,7 +98,7 @@ export default function LattafaSection() {
           >
             {mapped.map((p) => (
               <motion.div key={p.id} variants={item}>
-                <ProductCard product={p as never} />
+                <ProductCard product={p as never} from="brand:lattafa" />
               </motion.div>
             ))}
           </motion.div>

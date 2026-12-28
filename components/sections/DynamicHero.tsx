@@ -211,13 +211,13 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
             <motion.div
               key={featuredImages[featuredIdx]}
               initial={{ opacity: 0, scale: 1 }}
-              animate={{ opacity: 1, scale: 1.15 }}
+              animate={{ opacity: 1, scale: 1.04 }}
               exit={{ opacity: 0 }}
               transition={{
                 opacity: { duration: 1.2, ease: "easeInOut" },
                 scale: { duration: 6, ease: "easeOut" },
               }}
-              className="absolute inset-0 bg-center bg-cover bg-no-repeat"
+              className="absolute inset-0 origin-right bg-center bg-cover bg-no-repeat"
               style={{ backgroundImage: `url(${optimized(featuredImages[featuredIdx], 1200)})` }}
             />
           </AnimatePresence>
@@ -298,13 +298,13 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
             <motion.div
               key={featuredImages[featuredIdx]}
               initial={{ opacity: 0, scale: 1 }}
-              animate={{ opacity: 1, scale: 1.15 }}
+              animate={{ opacity: 1, scale: 1.04 }}
               exit={{ opacity: 0 }}
               transition={{
                 opacity: { duration: 1.2, ease: "easeInOut" },
                 scale: { duration: 6, ease: "easeOut" },
               }}
-              className="absolute inset-0 bg-center bg-cover bg-no-repeat"
+              className="absolute inset-0 origin-right bg-center bg-cover bg-no-repeat"
               style={{ backgroundImage: `url(${optimized(featuredImages[featuredIdx], 1200)})` }}
             />
           </AnimatePresence>
