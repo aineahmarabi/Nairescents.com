@@ -15,6 +15,11 @@ const BRAND_LOGOS = [
   { slug: "ard-al-zaafaran", name: "Ard Al Zaafaran" },
 ];
 
+const REMOVED_CANDLE_IMAGES = new Set([
+  "https://unique-eel-965.eu-west-1.convex.cloud/api/storage/90c39b62-f03c-4563-876d-5430f73237ae",
+  "https://unique-eel-965.eu-west-1.convex.cloud/api/storage/d1f33ee4-c71e-469b-af9d-5879ae5a9dc4",
+]);
+
 // Default cinematic rotation for the featured panel, used until an admin sets a custom rotation
 const DEFAULT_HERO_IMAGES = [
   "/hero/hero-02-smoke-emerald-1200x1800.jpg",
@@ -189,10 +194,11 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
   const [hovered, setHovered] = useState<number | null>(null);
 
   const featuredSlot = useQuery(api.hero.getBySlot, { slot: "featured" });
+  const uploadedFeatured = (featuredSlot?.rotationImages ?? []).filter(
+    (url) => !REMOVED_CANDLE_IMAGES.has(url)
+  );
   const featuredImages =
-    featuredSlot?.rotationImages && featuredSlot.rotationImages.length > 0
-      ? featuredSlot.rotationImages
-      : DEFAULT_HERO_IMAGES;
+    uploadedFeatured.length > 0 ? uploadedFeatured : DEFAULT_HERO_IMAGES;
   const featuredIdx = useCycleIndex(featuredImages.length, 5000);
   const rawMen    = usePanelImages("Men");
   const rawWomen  = usePanelImages("Women");
