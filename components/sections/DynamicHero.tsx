@@ -216,7 +216,7 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
               transition={{
                 opacity: { duration: 1.2, ease: "easeInOut" },
               }}
-              className="absolute inset-0 bg-center bg-cover bg-no-repeat"
+              className="absolute inset-0 bg-right bg-cover bg-no-repeat"
               style={{ backgroundImage: `url(${optimized(featuredImages[featuredIdx], 1200)})` }}
             />
           </AnimatePresence>
@@ -302,7 +302,7 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
               transition={{
                 opacity: { duration: 1.2, ease: "easeInOut" },
               }}
-              className="absolute inset-0 bg-center bg-cover bg-no-repeat"
+              className="absolute inset-0 bg-right bg-cover bg-no-repeat"
               style={{ backgroundImage: `url(${optimized(featuredImages[featuredIdx], 1200)})` }}
             />
           </AnimatePresence>
