@@ -2,6 +2,8 @@
 const nextConfig = {
   serverExternalPackages: ["nodemailer"],
   images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 31536000,
     remotePatterns: [
       { protocol: "https", hostname: "cdn.shopify.com" },
       { protocol: "https", hostname: "**.shopify.com" },

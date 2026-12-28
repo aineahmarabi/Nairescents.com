@@ -50,9 +50,18 @@ const PANELS: DoorPanel[] = [
   { id: "best",   label: "TRENDING", name: "Best Sellers", sub: "Our most-loved scents.",   href: "/products",      fallbackBg: "linear-gradient(160deg,#1a1508,#2a2010)" },
 ];
 
-// CSS backgrounds skip next/image, so send uploaded photos through its optimizer (resized WebP, cached)
+// CSS backgrounds skip next/image, so send uploaded photos through its optimizer (resized WebP/AVIF, cached)
 function optimized(src: string, width: number) {
-  return src.includes(".convex.cloud/") ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src;
+  return src.includes(".convex.cloud/") ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=85` : src;
+}
+
+// Preload an image URL into browser cache so transitions never flash blank
+function usePreloadImage(src: string | undefined) {
+  useEffect(() => {
+    if (!src || typeof window === "undefined") return;
+    const img = new window.Image();
+    img.src = src;
+  }, [src]);
 }
 
 // Collect all product images for a given filter
@@ -88,6 +97,9 @@ function useCycleIndex(count: number, ms = 3000) {
 // Each panel gets its own image cycle — accepts pre-computed idx so dots stay in sync
 function PanelBackground({ images, idx, bg }: { images: string[]; idx: number; bg: string }) {
   const current = images[idx] ?? "";
+  const next = images.length > 1 ? images[(idx + 1) % images.length] : undefined;
+  usePreloadImage(current ? optimized(current, 828) : undefined);
+  usePreloadImage(next ? optimized(next, 828) : undefined);
 
   if (!current) return <div className="absolute inset-0" style={{ background: bg }} />;
 
@@ -154,22 +166,6 @@ function PanelContent({ panel, images, isHot }: { panel: DoorPanel; images: stri
   );
 }
 
-function MobilePanelCard({ panel, images }: { panel: DoorPanel; images: string[] }) {
-  const idx = useCycleIndex(images.length, 3000);
-  return (
-    <Link href={panel.href} className="relative flex flex-col justify-end p-4 overflow-hidden" style={{ minHeight: "180px" }}>
-      <PanelBackground images={images} idx={idx < 0 ? 0 : idx} bg={panel.fallbackBg} />
-      <div className="absolute inset-0 bg-black/30" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_rgba(0,0,0,0.7)_0%,transparent_65%)]" />
-      <span className="shine-repeat" aria-hidden="true" />
-      <div className="relative z-10">
-        <p className="text-[#C9A96E] text-[9px] tracking-[0.2em] uppercase font-semibold">{panel.label}</p>
-        <p className="text-white text-sm font-bold mt-0.5">{panel.name}</p>
-      </div>
-    </Link>
-  );
-}
-
 interface DynamicHeroProps {
   initialPanelImages?: string[][];
 }
@@ -184,6 +180,9 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
   const featuredImages =
     uploadedFeatured.length > 0 ? uploadedFeatured : DEFAULT_HERO_IMAGES;
   const featuredIdx = useCycleIndex(featuredImages.length, 5000);
+  const nextFeatured = featuredImages.length > 1 ? featuredImages[(featuredIdx + 1) % featuredImages.length] : undefined;
+  usePreloadImage(featuredImages[featuredIdx] ? optimized(featuredImages[featuredIdx], 1200) : undefined);
+  usePreloadImage(nextFeatured ? optimized(nextFeatured, 1200) : undefined);
   const rawMen    = usePanelImages("Men");
   const rawWomen  = usePanelImages("Women");
   const rawBest   = usePanelImages(undefined, "Best Seller");
@@ -291,12 +290,9 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
       </section>
 
       {/* ── MOBILE ── */}
-      <section className="md:hidden flex flex-col" style={{ minHeight: "calc(100vh - 97px)" }}>
-        {/* Featured */}
-        <div
-          className="flex flex-col justify-between px-6 py-6 relative overflow-hidden"
-          style={{ height: "46%" }}
-        >
+      <section className="md:hidden flex flex-col" style={{ minHeight: "calc(100svh - 97px)" }}>
+        {/* Featured full-screen on mobile */}
+        <div className="flex-1 flex flex-col justify-between px-6 py-8 relative overflow-hidden">
           <div className="absolute inset-0" style={{ background: "linear-gradient(160deg, #0B3D33 0%, #081f1a 100%)" }} />
           <AnimatePresence mode="sync">
             <motion.div
@@ -344,13 +340,6 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
               Shop All
             </Link>
           </div>
-        </div>
-
-        {/* 3 panels */}
-        <div className="grid grid-cols-3 flex-1 gap-[1px] bg-[#C9A96E]/15">
-          {PANELS.map((panel, i) => (
-            <MobilePanelCard key={panel.id} panel={panel} images={panelImages[i]} />
-          ))}
         </div>
       </section>
     </>

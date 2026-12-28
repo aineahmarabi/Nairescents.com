@@ -46,7 +46,7 @@ export default function ProductCard({ product }: Props) {
         <Link href={href} className="flex-1 flex flex-col">
           <div ref={imgRef} className="relative aspect-[3/4] rounded-xl overflow-hidden bg-white/5 border border-white/8 mb-3">
             {img && !imgFailed ? (
-              <Image src={img} alt={product.title} fill className="object-contain" sizes="(max-width: 640px) 50vw, 25vw" onLoad={() => setImgLoaded(true)} onError={() => setImgFailed(true)} />
+              <Image src={img} alt={product.title} fill quality={85} className="object-contain" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw" onLoad={() => setImgLoaded(true)} onError={() => setImgFailed(true)} />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center">
@@ -78,7 +78,7 @@ export default function ProductCard({ product }: Props) {
         <>
           <div ref={imgRef} className="relative aspect-[3/4] rounded-xl overflow-hidden bg-white/5 border border-white/8 mb-3">
             {img && !imgFailed ? (
-              <Image src={img} alt={product.title} fill className="object-contain" sizes="(max-width: 640px) 50vw, 25vw" onLoad={() => setImgLoaded(true)} onError={() => setImgFailed(true)} />
+              <Image src={img} alt={product.title} fill quality={85} className="object-contain" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw" onLoad={() => setImgLoaded(true)} onError={() => setImgFailed(true)} />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center">
