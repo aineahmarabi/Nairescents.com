@@ -1,6 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,8 +16,14 @@ export default function ProductCard({ product }: Props) {
   const { addItem, triggerFly } = useCart();
   const [imgFailed, setImgFailed] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
+  const [added, setAdded] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const imgRef = useRef<HTMLDivElement>(null);
   const img = product.images?.[0];
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
 
   function handleAddToCart() {
     addItem({
@@ -30,6 +36,9 @@ export default function ProductCard({ product }: Props) {
       const rect = imgRef.current.getBoundingClientRect();
       triggerFly(img ?? "", rect);
     }
+    setAdded(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setAdded(false), 1400);
   }
 
   const fromParam =
@@ -104,9 +113,24 @@ export default function ProductCard({ product }: Props) {
 
       <button
         onClick={handleAddToCart}
-        className="mt-3 w-full py-2.5 rounded-xl text-xs font-semibold tracking-widest uppercase transition-all border border-[#C9A96E]/40 text-[#C9A96E] hover:bg-[#C9A96E]/10 active:scale-[0.98]"
+        className={`mt-3 w-full py-2.5 rounded-xl text-xs font-semibold tracking-widest uppercase transition-all border overflow-hidden active:scale-[0.98] ${
+          added
+            ? "bg-[#C9A96E] text-[#0B3D33] border-[#C9A96E]"
+            : "border-[#C9A96E]/40 text-[#C9A96E] hover:bg-[#C9A96E]/10"
+        }`}
       >
-        Add to Cart
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={added ? "added" : "add"}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="inline-block"
+          >
+            {added ? "Added ✓" : "Add to Cart"}
+          </motion.span>
+        </AnimatePresence>
       </button>
     </motion.div>
   );
