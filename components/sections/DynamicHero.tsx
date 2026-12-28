@@ -48,7 +48,6 @@ const PANELS: DoorPanel[] = [
   { id: "men",    label: "SHOP",     name: "For Him",      sub: "Bold. Woody. Powerful.",   href: "/gender/men",    fallbackBg: "linear-gradient(160deg,#1a2a20,#0B3D33)" },
   { id: "women",  label: "SHOP",     name: "For Her",      sub: "Soft. Floral. Timeless.",  href: "/gender/women",  fallbackBg: "linear-gradient(160deg,#2a1520,#3d1a2a)" },
   { id: "best",   label: "TRENDING", name: "Best Sellers", sub: "Our most-loved scents.",   href: "/products",      fallbackBg: "linear-gradient(160deg,#1a1508,#2a2010)" },
-  { id: "new",    label: "JUST IN",  name: "New In",       sub: "Fresh arrivals.",          href: "/products",      fallbackBg: "linear-gradient(160deg,#08101a,#0a1a2e)" },
 ];
 
 // CSS backgrounds skip next/image, so send uploaded photos through its optimizer (resized WebP, cached)
@@ -110,18 +109,6 @@ function PanelBackground({ images, idx, bg }: { images: string[]; idx: number; b
   );
 }
 
-// Dots showing which image is active
-function CycleDots({ total, active }: { total: number; active: number }) {
-  if (total <= 1) return null;
-  return (
-    <div className="flex flex-wrap gap-1 mb-2">
-      {Array.from({ length: total }).map((_, i) => (
-        <span key={i} className={`block h-0.5 rounded-full transition-all duration-500 ${i === active ? "w-4 bg-[#C9A96E]" : "w-1.5 bg-white/20"}`} />
-      ))}
-    </div>
-  );
-}
-
 function PanelContent({ panel, images, isHot }: { panel: DoorPanel; images: string[]; isHot: boolean }) {
   const idx = useCycleIndex(images.length, 3000);
   return (
@@ -135,7 +122,6 @@ function PanelContent({ panel, images, isHot }: { panel: DoorPanel; images: stri
 
       {/* Text */}
       <div className="relative z-10 space-y-1">
-        <CycleDots total={images.length} active={idx < 0 ? 0 : idx} />
         <p className="text-[#C9A96E] text-[10px] tracking-[0.3em] uppercase font-semibold">{panel.label}</p>
         <motion.h2
           animate={{ opacity: isHot ? 1 : 0.8 }}
@@ -203,15 +189,13 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
   const rawMen    = usePanelImages("Men");
   const rawWomen  = usePanelImages("Women");
   const rawBest   = usePanelImages(undefined, "Best Seller");
-  const rawNew    = usePanelImages(undefined, "New In");
 
   // Use server-prefetched images immediately; switch to live Convex data once it loads
   const menImages   = rawMen.length   > 0 ? rawMen   : (initialPanelImages?.[0] ?? []);
   const womenImages = rawWomen.length > 0 ? rawWomen : (initialPanelImages?.[1] ?? []);
   const bestImages  = rawBest.length  > 0 ? rawBest  : (initialPanelImages?.[2] ?? []);
-  const newImages   = rawNew.length   > 0 ? rawNew   : (initialPanelImages?.[3] ?? []);
 
-  const panelImages = [menImages, womenImages, bestImages, newImages];
+  const panelImages = [menImages, womenImages, bestImages];
 
   return (
     <>
@@ -282,7 +266,7 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
           </div>
         </motion.div>
 
-        {/* 4 expanding door panels — 68% */}
+        {/* 3 expanding door panels — 68% */}
         <div className="flex flex-1 gap-[1px] bg-[#C9A96E]/15 overflow-hidden">
           {PANELS.map((panel, i) => {
             const isHot     = hovered === i;
@@ -291,7 +275,7 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
               <motion.div
                 key={panel.id}
                 initial={{ opacity: 0, x: 28, flexGrow: 1 }}
-                animate={{ opacity: 1, x: 0, flexGrow: isHot ? 3.5 : isDimmed ? 0.5 : 1 }}
+                animate={{ opacity: 1, x: 0, flexGrow: isHot ? 2 : isDimmed ? 0.75 : 1 }}
                 transition={{
                   opacity:  { duration: 0.55, ease, delay: 0.15 + i * 0.08 },
                   x:        { duration: 0.55, ease, delay: 0.15 + i * 0.08 },
@@ -364,8 +348,8 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
           </div>
         </div>
 
-        {/* 2×2 panels */}
-        <div className="grid grid-cols-2 flex-1 gap-[1px] bg-[#C9A96E]/15">
+        {/* 3 panels */}
+        <div className="grid grid-cols-3 flex-1 gap-[1px] bg-[#C9A96E]/15">
           {PANELS.map((panel, i) => (
             <MobilePanelCard key={panel.id} panel={panel} images={panelImages[i]} />
           ))}

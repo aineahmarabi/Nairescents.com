@@ -34,7 +34,6 @@ export default async function HomePage() {
     extractImages(allProducts, "Men"),
     extractImages(allProducts, "Women"),
     extractImages(allProducts, undefined, "Best Seller"),
-    extractImages(allProducts, undefined, "New In"),
   ];
 
   return (
