@@ -129,8 +129,6 @@ function PanelContent({ panel, images, isHot }: { panel: DoorPanel; images: stri
           className="text-white font-bold tracking-tight leading-tight"
           style={{
             fontSize: isHot ? "1.35rem" : "1.1rem",
-            writingMode: isHot ? "vertical-rl" : "horizontal-tb",
-            textOrientation: "mixed",
             transition: "font-size 0.45s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         >
