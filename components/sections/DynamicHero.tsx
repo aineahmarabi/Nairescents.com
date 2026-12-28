@@ -109,7 +109,7 @@ function PanelBackground({ images, idx, bg }: { images: string[]; idx: number; b
 function CycleDots({ total, active }: { total: number; active: number }) {
   if (total <= 1) return null;
   return (
-    <div className="flex gap-1 mb-2">
+    <div className="flex flex-wrap gap-1 mb-2">
       {Array.from({ length: total }).map((_, i) => (
         <span key={i} className={`block h-0.5 rounded-full transition-all duration-500 ${i === active ? "w-4 bg-[#C9A96E]" : "w-1.5 bg-white/20"}`} />
       ))}
@@ -293,7 +293,7 @@ export default function DynamicHero({ initialPanelImages }: DynamicHeroProps) {
                 }}
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
-                className="relative flex flex-col justify-end p-6 overflow-hidden cursor-pointer"
+                className="relative basis-0 min-w-0 flex flex-col justify-end p-6 overflow-hidden cursor-pointer"
               >
                 <PanelContent panel={panel} images={panelImages[i]} isHot={isHot} />
               </motion.div>
